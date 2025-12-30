@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>7KOLS System v3 - Platform Management</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #00ffd1;
+        --primary-dark: #00ccb8;
+        --secondary: #7b61ff;
+        --bg-dark: #0a0b0f;
+        --bg-darker: #060911;
+        --bg-card: #13151c;
+        --bg-card-hover: #1a1c26;
+        --text-primary: #ffffff;
+        --text-secondary: #9ca3b4;
+        --text-muted: #6b7280;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --border: rgba(255, 255, 255, 0.08);
+        --glow: rgba(0, 255, 209, 0.2);
+        --purple-glow: rgba(123, 97, 255, 0.15);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Syne", sans-serif;
+        background: var(--bg-dark);
+        color: var(--text-primary);
+        line-height: 1.6;
+        overflow-x: hidden;
+        min-height: 100vh;
+        position: relative;
+      } /* Animated Background */
+      .background-gradient {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 0;
+        opacity: 0.4;
+        background: radial-gradient(
+            circle at 20% 20%,
+            var(--purple-glow) 0%,
+            transparent 50%
+          ),
+          radial-gradient(circle at 80% 80%, var(--glow) 0%, transparent 50%),
+          radial-gradient(
+            circle at 40% 60%,
+            rgba(123, 97, 255, 0.1) 0%,
+            transparent 50%
+          );
+        animation: float 20s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        33% {
+          transform: translate(30px, -30px) scale(1.1);
+        }
+        66% {
+          transform: translate(-20px, 20px) scale(0.9);
+        }
+      }
+      .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 2rem;
+        position: relative;
+        z-index: 1;
+      } /* Header */
+      .header {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 3rem;
+        padding: 1.5rem 2rem;
+        background: rgba(19, 21, 28, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        animation: slideDown 0.8s ease-out;
+      }
+      .header::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--primary),
+          transparent
+        );
+        opacity: 0.5;
+      }
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .logo {
+        font-size: 1.75rem;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.02em;
+      }
+      .version-badge {
+        padding: 0.5rem 1rem;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        box-shadow: 0 10px 30px rgba(0, 255, 209, 0.3);
+      }
+      .network-info-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .network-info {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .network-info::before {
+        content: "";
+        width: 4px;
+        height: 4px;
+        background: var(--primary);
+        border-radius: 50%;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 1.25rem;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 12px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--error);
+      }
+      .status-indicator.connected {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: var(--success);
+      }
+      .status-indicator.connected .status-dot {
+        background: var(--success);
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--error);
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(1.2);
+        }
+      }
+      .btn {
+        padding: 0.875rem 1.75rem;
+        border: none;
+        border-radius: 16px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-family: "Syne", sans-serif;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+      .btn:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+      .btn span {
+        position: relative;
+        z-index: 1;
+      }
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        color: var(--bg-dark);
+        box-shadow: 0 10px 30px rgba(0, 255, 209, 0.3);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 40px rgba(0, 255, 209, 0.4);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--primary);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .network-switch {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 1.25rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .network-switch:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary);
+      } /* Card Styles */
+      .card {
+        background: rgba(19, 21, 28, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 2.5rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--primary),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 255, 209, 0.3);
+        background: rgba(19, 21, 28, 0.8);
+      }
+      .card:hover::before {
+        opacity: 1;
+      }
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .card-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 255, 209, 0.1),
+          rgba(123, 97, 255, 0.1)
+        );
+        border: 1px solid rgba(0, 255, 209, 0.2);
+        border-radius: 14px;
+        font-size: 1.5rem;
+      }
+      .card-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+      }
+      .card-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.375rem;
+      } /* Enhanced Input Section */
+      .input-group {
+        margin-bottom: 1.75rem;
+      }
+      .input-label {
+        display: block;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background: rgba(10, 14, 26, 0.5);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .input-wrapper:focus-within {
+        border-color: var(--primary);
+        background: rgba(10, 14, 26, 0.8);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12),
+          inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+      }
+      input[type="email"],
+      input[type="text"],
+      input[type="number"] {
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        font-size: 0.9375rem;
+        width: 100%;
+        outline: none;
+        font-family: "Syne", sans-serif;
+        font-weight: 500;
+      }
+      input::placeholder {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+      .input-hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.625rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .input-hint::before {
+        content: "ⓘ";
+        font-size: 0.875rem;
+        color: var(--secondary);
+      }
+      .button-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .button-group .btn {
+        flex: 1;
+        min-width: 160px;
+      } /* Structure Reward Section */
+      .reward-section {
+        margin-bottom: 2rem;
+      }
+      .reward-amount {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+      }
+      .referral-input {
+        position: relative;
+      }
+      .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .btn-text {
+        background: none;
+        border: none;
+        color: var(--primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: "Syne", sans-serif;
+        font-size: 0.875rem;
+      }
+      .btn-text:hover {
+        color: var(--secondary);
+      } /* Info Grid */
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 1.75rem;
+      }
+      .info-item {
+        padding: 1.5rem;
+        background: rgba(0, 255, 209, 0.03);
+        border: 1px solid rgba(0, 255, 209, 0.1);
+        border-radius: 16px;
+        transition: all 0.3s ease;
+      }
+      .info-item:hover {
+        background: rgba(0, 255, 209, 0.06);
+        border-color: rgba(0, 255, 209, 0.2);
+        transform: translateY(-4px);
+      }
+      .info-label {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .info-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-family: "JetBrains Mono", monospace;
+        color: var(--text-primary);
+      }
+      .tooltip-icon {
+        cursor: help;
+        color: var(--text-muted);
+      } /* Statistics Section */
+      .stats-list {
+        display: grid;
+        gap: 1rem;
+      }
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        transition: all 0.3s ease;
+      }
+      .stat-row:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(0, 255, 209, 0.2);
+        transform: translateX(4px);
+      }
+      .stat-label {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+      .stat-value {
+        font-size: 1.125rem;
+        font-weight: 700;
+        font-family: "JetBrains Mono", monospace;
+        color: var(--text-primary);
+      } /* Address Info */
+      .address-grid {
+        display: grid;
+        gap: 1rem;
+      }
+      .address-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .address-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+      .address-value {
+        font-size: 0.875rem;
+        font-weight: 600;
+        font-family: "JetBrains Mono", monospace;
+        color: var(--primary);
+      } /* Collapsible Section */
+      .collapsible {
+        margin-bottom: 1.5rem;
+      }
+      .collapsible-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .collapsible-header:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--primary);
+      }
+      .collapsible-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 255, 209, 0.1),
+          rgba(123, 97, 255, 0.1)
+        );
+        border: 1px solid rgba(0, 255, 209, 0.2);
+        border-radius: 12px;
+        font-size: 1.5rem;
+      }
+      .collapsible-title {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .expand-icon {
+        margin-left: auto;
+        transition: transform 0.3s ease;
+        color: var(--text-muted);
+      }
+      .collapsible-header.active .expand-icon {
+        transform: rotate(180deg);
+        color: var(--primary);
+      }
+      .collapsible-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+      }
+      .collapsible-content.active {
+        max-height: 1200px;
+      }
+      .collapsible-body {
+        padding: 2rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 16px 16px;
+      } /* Downline Summary */
+      .downline-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+      .downline-title {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .downline-total {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--primary);
+        font-family: "JetBrains Mono", monospace;
+      }
+      .level-tabs {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        overflow-x: auto;
+        padding-bottom: 0.75rem;
+      }
+      .level-tab {
+        padding: 0.75rem 1.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+      }
+      .level-tab:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-primary);
+      }
+      .level-tab.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: var(--bg-dark);
+        border-color: transparent;
+        box-shadow: 0 10px 30px rgba(0, 255, 209, 0.3);
+      }
+      .referral-actions {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      } /* Hash Display */
+      .hash-display {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        background: rgba(0, 255, 209, 0.05);
+        border: 1px solid rgba(0, 255, 209, 0.2);
+        border-radius: 16px;
+      }
+      .hash-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--bg-dark);
+        font-weight: 800;
+        flex-shrink: 0;
+        box-shadow: 0 10px 30px rgba(0, 255, 209, 0.3);
+      }
+      .hash-content {
+        flex: 1;
+        min-width: 0;
+      }
+      .hash-value {
+        font-size: 0.9375rem;
+        font-family: "JetBrains Mono", monospace;
+        color: var(--text-primary);
+        word-break: break-all;
+        font-weight: 600;
+      }
+      .hash-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.375rem;
+      }
+      .copy-btn {
+        padding: 0.625rem 1.25rem;
+        background: rgba(0, 255, 209, 0.1);
+        border: 1px solid rgba(0, 255, 209, 0.3);
+        border-radius: 10px;
+        color: var(--primary);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        font-family: "Syne", sans-serif;
+      }
+      .copy-btn:hover {
+        background: rgba(0, 255, 209, 0.2);
+        transform: translateY(-2px);
+      } /* Video Section */
+      .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+      }
+      .video-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+      .video-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 255, 209, 0.3);
+        box-shadow: 0 15px 40px rgba(0, 255, 209, 0.2);
+      }
+      .video-thumbnail {
+        position: relative;
+        width: 100%;
+        padding-bottom: 56.25%;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 255, 209, 0.1),
+          rgba(123, 97, 255, 0.1)
+        );
+        overflow: hidden;
+      }
+      .video-thumbnail img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .video-play-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 72px;
+        height: 72px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+      .video-card:hover .video-play-btn {
+        transform: translate(-50%, -50%) scale(1.1);
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+      }
+      .video-play-btn::after {
+        content: "▶";
+        font-size: 1.75rem;
+        color: var(--bg-dark);
+        margin-left: 4px;
+      }
+      .video-info {
+        padding: 1.25rem 1.5rem;
+      }
+      .video-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+      }
+      .video-meta {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      } /* Footer */
+      .footer {
+        margin-top: 5rem;
+        padding: 4rem 0 2rem;
+        border-top: 1px solid var(--border);
+      }
+      .footer-logo {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+      .footer-logo-text {
+        font-size: 2.5rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 2.5rem;
+        margin-bottom: 2.5rem;
+      }
+      .footer-link {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        transition: color 0.3s ease;
+      }
+      .footer-link:hover {
+        color: var(--primary);
+      }
+      .footer-copyright {
+        text-align: center;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      } /* Animations */
+      .fade-in-up {
+        animation: fadeInUp 0.6s ease-out;
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      } /* Responsive */
+      @media (max-width: 1024px) {
+        .info-grid {
+          grid-template-columns: 1fr;
+        }
+        .video-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 768px) {
+        .container {
+          padding: 1rem;
+        }
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 1rem;
+        }
+        .header-actions {
+          width: 100%;
+          flex-direction: column;
+        }
+        .card {
+          padding: 1.5rem;
+        }
+        .button-group,
+        .action-buttons,
+        .referral-actions {
+          flex-direction: column;
+        }
+        .btn {
+          width: 100%;
+        }
+        .level-tabs {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+        }
+        .footer-links {
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+        }
+      } /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-darker);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(59, 130, 246, 0.3);
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(59, 130, 246, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="background-gradient"></div>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="logo-section">
+          <div class="logo">⚡ 7KOLS System v3</div>
+          <div class="version-badge">BNB Testnet: 7 USDT</div>
+        </div>
+        <div class="network-info-container">
+          <div class="network-info">
+            7 USDT / Join: 1 x-user (active structure): 2% fee (as Testnet)
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="status-indicator">
+            <span class="status-dot"></span> Wallet not connected
+          </div>
+          <div class="network-switch">Switch to BNB Testnet</div>
+          <button class="btn btn-primary" onclick="connectWallet()">
+            <span>Connect Wallet</span>
+          </button>
+          <button class="btn btn-secondary"><span>Disconnect</span></button>
+        </div>
+      </header>
+      <!-- Email Notification -->
+      <div class="card fade-in-up">
+        <div class="card-header">
+          <span class="card-icon">📧</span>
+          <div>
+            <div class="card-title">Email Notification</div>
+            <div class="card-subtitle">
+              Get notified about your earnings and activity
+            </div>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Email Address</label>
+          <div class="input-wrapper">
+            <input type="email" placeholder="example@mail.com" />
+          </div>
+          <div class="input-hint">
+            Connected wallet will be mapped to this email
+          </div>
+        </div>
+        <div class="button-group">
+          <button class="btn btn-primary">Save Email</button>
+          <button class="btn btn-secondary">Delete</button>
+        </div>
+      </div>
+      <!-- 7 USDT Join & Structure Update -->
+      <div class="card fade-in-up">
+        <div class="card-header">
+          <span class="card-icon">💎</span>
+          <div>
+            <div class="card-title">7 USDT Join & Structure Update</div>
+            <div class="card-subtitle">Claimable structure reward: 0 USDT</div>
+          </div>
+        </div>
+        <div class="reward-section">
+          <div class="reward-amount">Claimable structure reward: 0 USDT</div>
+          <div class="input-group">
+            <label class="input-label"
+              >Referrer Address (Required for first join)</label
+            >
+            <div class="input-wrapper">
+              <input type="text" placeholder="Enter referrer address" />
+            </div>
+          </div>
+          <div class="action-buttons">
+            <button class="btn-text" onclick="loadLastJoined()">
+              Load last joined user
+            </button>
+            <button class="btn-text" onclick="resetReferrer()">
+              Reset referrer
+            </button>
+          </div>
+        </div>
+        <div class="button-group">
+          <button class="btn btn-primary">Join 7 USDT</button>
+          <button class="btn btn-secondary">Copy my invite link</button>
+        </div>
+      </div>
+      <!-- My Structure Info -->
+      <div class="card fade-in-up">
+        <div class="card-header">
+          <span class="card-icon">👤</span>
+          <div>
+            <div class="card-title">My Structure Info</div>
+            <div class="card-subtitle">
+              Your personal referral and earnings data
+            </div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">
+              Pending Amount <span class="tooltip-icon">ⓘ</span>
+            </div>
+            <div class="info-value">
+              245.67
+              <span style="color: var(--primary); font-size: 0.875rem"
+                >USDT</span
+              >
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">
+              Total Struct. Amount <span class="tooltip-icon">ⓘ</span>
+            </div>
+            <div class="info-value">
+              3,456.89
+              <span style="color: var(--primary); font-size: 0.875rem"
+                >USDT</span
+              >
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">
+              Total Joined (My) <span class="tooltip-icon">ⓘ</span>
+            </div>
+            <div class="info-value">28</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">
+              Total Withdrawn (My) <span class="tooltip-icon">ⓘ</span>
+            </div>
+            <div class="info-value">
+              1,234.56
+              <span style="color: var(--primary); font-size: 0.875rem"
+                >USDT</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Global Statistics -->
+      <div class="card fade-in-up">
+        <div class="card-header">
+          <span class="card-icon">📊</span>
+          <div>
+            <div class="card-title">Global Statistics</div>
+            <div class="card-subtitle">
+              Platform-wide metrics and performance
+            </div>
+          </div>
+        </div>
+        <div class="stats-list">
+          <div class="stat-row">
+            <span class="stat-label">Total joined wallets</span>
+            <span class="stat-value">2,847</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Total deposited (USDT)</span>
+            <span class="stat-value">287,456.34 USDT</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Sent to Treasury</span>
+            <span class="stat-value">145,678.90 USDT</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Accumulated fee</span>
+            <span class="stat-value">5,749.12 USDT</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Withdrawn fee</span>
+            <span class="stat-value">3,287.45 USDT</span>
+          </div>
+        </div>
+        <div style="margin-top: 2rem">
+          <div class="card-title" style="margin-bottom: 1.5rem">
+            Address Info - USDT / Treasury / Fee wallet
+          </div>
+          <div class="address-grid">
+            <div class="address-item">
+              <span class="address-label">USDT Token</span>
+              <span class="address-value">0x55d3...7F2E</span>
+            </div>
+            <div class="address-item">
+              <span class="address-label">Treasury</span>
+              <span class="address-value">0xA8F2...35B2</span>
+            </div>
+            <div class="address-item">
+              <span class="address-label">Fee wallet</span>
+              <span class="address-value">0x9B2F...1D9B</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Upline (Staking + Top 6) -->
+      <div class="collapsible fade-in-up">
+        <div class="collapsible-header" onclick="toggleCollapsible(this)">
+          <span class="collapsible-icon">⬆️</span>
+          <span class="collapsible-title">Upline (Staking + Top 6)</span>
+          <span class="expand-icon">▼</span>
+        </div>
+        <div class="collapsible-content">
+          <div class="collapsible-body">
+            <p
+              style="
+                color: var(--text-muted);
+                text-align: center;
+                padding: 2rem;
+              "
+            >
+              Connect your wallet to view upline information
+            </p>
+          </div>
+        </div>
+      </div>
+      <!-- Downline Summary -->
+      <div class="card fade-in-up">
+        <div class="card-header">
+          <span class="card-icon">📈</span>
+          <div>
+            <div class="card-title">Downline Summary</div>
+            <div class="card-subtitle">Total downline (direct): 28/30</div>
+          </div>
+        </div>
+        <div class="downline-header">
+          <div class="downline-title">Your Network Overview</div>
+          <div class="downline-total">28</div>
+        </div>
+        <div class="level-tabs">
+          <button class="level-tab active">L1 (8/8)</button>
+          <button class="level-tab">L2 (6/14)</button>
+          <button class="level-tab">L3 (5/12)</button>
+          <button class="level-tab">L4 (4/10)</button>
+          <button class="level-tab">L5 (3/8)</button>
+          <button class="level-tab">L6 (2/6)</button>
+          <button class="level-tab">L6+ (0/0)</button>
+        </div>
+        <div class="referral-actions">
+          <button class="btn btn-secondary" style="flex: 1">
+            <span>Real Time (contract)</span>
+          </button>
+          <button class="btn btn-primary" style="flex: 1">
+            <span>Refresh (fetch)</span>
+          </button>
+        </div>
+        <div
+          style="
+            background: rgba(0, 255, 209, 0.03);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 255, 209, 0.1);
+          "
+        >
+          <div style="text-align: center; margin-bottom: 1.5rem">
+            <h3
+              style="
+                font-size: 1.125rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin-bottom: 0.5rem;
+              "
+            >
+              Level 1 Direct Referrals
+            </h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem">
+              8 active members generating structure rewards
+            </p>
+          </div>
+          <div style="display: grid; gap: 1rem">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1rem;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+              "
+            >
+              <span style="color: var(--text-secondary); font-size: 0.875rem"
+                >Total Structure Revenue</span
+              >
+              <span
+                style="
+                  font-weight: 700;
+                  color: var(--primary);
+                  font-family: 'JetBrains Mono', monospace;
+                "
+                >534.87 USDT</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1rem;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+              "
+            >
+              <span style="color: var(--text-secondary); font-size: 0.875rem"
+                >Average per Member</span
+              >
+              <span
+                style="
+                  font-weight: 700;
+                  color: var(--text-primary);
+                  font-family: 'JetBrains Mono', monospace;
+                "
+                >66.86 USDT</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Hash Display Example -->
+      <div class="card fade-in-up">
+        <div class="card-header">
+          <span class="card-icon">🔗</span>
+          <div>
+            <div class="card-title">Transaction Hash</div>
+            <div class="card-subtitle">Latest activity</div>
+          </div>
+        </div>
+        <div class="hash-display">
+          <div class="hash-icon">TX</div>
+          <div class="hash-content">
+            <div class="hash-value">
+              0x0a9d936e1c3cd8d9382d8438da144ccc3886b2d9
+            </div>
+            <div class="hash-label">Downline RAG</div>
+          </div>
+          <button
+            class="copy-btn"
+            onclick="copyToClipboard('0x0a9d936e1c3cd8d9382d8438da144ccc3886b2d9')"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+      <!-- Platform Intro Videos -->
+      <div class="card fade-in-up">
+        <div class="card-header">
+          <span class="card-icon">🎬</span>
+          <div>
+            <div class="card-title">Platform Intro Videos</div>
+            <div class="card-subtitle">Learn how to use the platform</div>
+          </div>
+        </div>
+        <div class="video-grid">
+          <div class="video-card">
+            <div class="video-thumbnail">
+              <div class="video-play-btn"></div>
+            </div>
+            <div class="video-info">
+              <div class="video-title">
+                Rick Astley - Never Gonna Give You Up
+              </div>
+              <div class="video-meta">Official Music Video</div>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-thumbnail">
+              <div class="video-play-btn"></div>
+            </div>
+            <div class="video-info">
+              <div class="video-title">Getting Started with 7KOLS</div>
+              <div class="video-meta">Tutorial Guide</div>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-thumbnail">
+              <div class="video-play-btn"></div>
+            </div>
+            <div class="video-info">
+              <div class="video-title">Understanding Structure Rewards</div>
+              <div class="video-meta">Educational Content</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-logo"><div class="footer-logo-text">Ks</div></div>
+        <div class="footer-links">
+          <a href="#" class="footer-link">KOLS Official</a>
+          <a href="#" class="footer-link">7KOLS</a>
+          <a href="#" class="footer-link">NFT Marketplace</a>
+          <a href="#" class="footer-link">Terms of Use</a>
+          <a href="#" class="footer-link">KOLS App Hub</a>
+          <a href="#" class="footer-link">KOLS Staking</a>
+          <a href="#" class="footer-link">KOLS Swap</a>
+          <a href="#" class="footer-link">audit</a>
+        </div>
+        <div class="footer-copyright">© 2025 KOLS. All Rights Reserved.</div>
+      </footer>
+    </div>
+    <script>
+      // Connect Wallet function connectWallet() { alert('Connecting to MetaMask or WalletConnect...'); } // Toggle Collapsible function toggleCollapsible(element) { element.classList.toggle('active'); const content = element.nextElementSibling; content.classList.toggle('active'); } // Copy to Clipboard function copyToClipboard(text) { navigator.clipboard.writeText(text).then(() => { alert('Copied to clipboard!'); }); } // Load Last Joined User function loadLastJoined() { alert('Loading last joined user address...'); } // Reset Referrer function resetReferrer() { document.querySelector('input[type="text"]').value = ''; } // Level Tab Switching document.querySelectorAll('.level-tab').forEach(tab => { tab.addEventListener('click', function() { document.querySelectorAll('.level-tab').forEach(t => t.classList.remove('active')); this.classList.add('active'); }); }); // Fade in animations on scroll const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -100px 0px' }; const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.style.opacity = '1'; entry.target.style.transform = 'translateY(0)'; } }); }, observerOptions); document.querySelectorAll('.fade-in-up').forEach(el => { el.style.opacity = '0'; el.style.transform = 'translateY(20px)'; el.style.transition = 'opacity 0.6s ease, transform 0.6s ease'; observer.observe(el); });
+    </script>
+  </body>
+</html>
